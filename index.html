@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1180">
+<title>Ad Dashboard 企画書｜野崎 大翔 — Portfolio</title>
+<meta name="description" content="広告管理ダッシュボード SaaS「Ad Dashboard」のポートフォリオ企画書。課題整理から要件定義・画面設計・技術選定・改善ロードマップまで。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= 表紙 ======================= -->
+<section class="slide cover">
+  <div class="cover-grid"></div>
+  <svg class="cover-chart" viewBox="0 0 1122 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,170 C120,160 180,120 300,118 C420,116 460,88 580,82 C700,76 760,46 880,38 C980,32 1060,20 1122,14 L1122,200 L0,200 Z"
+          fill="#2b5be3" opacity="0.16"/>
+    <path d="M0,170 C120,160 180,120 300,118 C420,116 460,88 580,82 C700,76 760,46 880,38 C980,32 1060,20 1122,14"
+          fill="none" stroke="#5d83ff" stroke-width="2" opacity="0.55"/>
+  </svg>
+
+  <div class="cover-inner">
+    <div class="cover-eyebrow">PORTFOLIO PROJECT&nbsp;&nbsp;──&nbsp;&nbsp;企画書</div>
+    <h1>Ad Dashboard</h1>
+    <div class="cover-sub">広告管理ダッシュボード SaaS（MVP）</div>
+    <p class="cover-lead">
+      媒体ごとに分散する広告キャンペーンと成果データをひとつの画面に集約し、
+      広告費・CTR・CVR・CPA・ROAS を自動で計算・可視化する。<br>
+      課題定義から要件・DB設計・実装・公開までを一人で行った個人開発プロジェクトです。
+    </p>
+
+    <div class="cover-meta">
+      <div class="cell">
+        <div class="k">LIVE DEMO</div>
+        <div class="v">ad-dashboard-gold.vercel.app</div>
+      </div>
+      <div class="cell">
+        <div class="k">GITHUB</div>
+        <div class="v">github.com/hirotonozaki/ad-dashboard</div>
+      </div>
+      <div class="cell">
+        <div class="k">DEMO ACCOUNT</div>
+        <div class="v">test@example.com<small>password123</small></div>
+      </div>
+      <div class="cell">
+        <div class="k">AUTHOR</div>
+        <div class="v">野崎 大翔<small>2026年6月</small></div>
+      </div>
+    </div>
+
+    <div class="cover-chips">
+      <span class="chip">React 18</span><span class="chip">TypeScript</span><span class="chip">Vite</span>
+      <span class="chip">Supabase / PostgreSQL</span><span class="chip">Row Level Security</span>
+      <span class="chip">Recharts</span><span class="chip">SCSS Modules</span><span class="chip">Vercel</span>
+    </div>
+    <div class="cover-note">※ 本企画書は就職活動用ポートフォリオです。実在のサービス課題を想定した個人開発プロジェクトを、企画から振り返ってまとめています。</div>
+  </div>
+</section>
+
+<!-- ======================= P.01 プロジェクト概要 ======================= -->
+<section class="slide">
+  <aside class="spine">
+    <div class="brand">AD<span>/</span>DB</div>
+    <nav>
+      <div class="item on"><span class="no">01</span><span class="t">概要</span></div>
+      <div class="item"><span class="no">02</span><span class="t">課題</span></div>
+      <div class="item"><span class="no">03</span><span class="t">解決策</span></div>
+      <div class="item"><span class="no">04</span><span class="t">画面設計</span></div>
+      <div class="item"><span class="no">05</span><span class="t">技術選定</span></div>
+      <div class="item"><span class="no">06</span><span class="t">実装</span></div>
+      <div class="item"><span class="no">07</span><span class="t">改善案</span></div>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot">2026.06</div>
+  </aside>
+
+  <div class="stage">
+    <header class="page-head">
+      <div class="kicker">01 / PROJECT OVERVIEW</div>
+      <h2>プロジェクト概要</h2>
+      <p class="lede">何を・誰のために・なぜ作ったのか。</p>
+    </header>
+
+    <div class="content">
+      <div class="overview-grid">
+        <div class="card">
+          <h3>サービス概要</h3>
+          <div class="def-row">
+            <div class="k">誰に</div>
+            <div class="v">複数媒体を横断して運用する<strong>広告運用担当者</strong>（広告代理店・インハウス）</div>
+          </div>
+          <div class="def-row">
+            <div class="k">何を</div>
+            <div class="v">キャンペーンと日次成果データを<strong>1画面に集約</strong>し、CTR・CVR・CPA・ROAS など主要KPIを<strong>自動計算して可視化</strong></div>
+          </div>
+          <div class="def-row">
+            <div class="k">形態</div>
+            <div class="v">マルチユーザー対応の Web アプリ（SaaS の MVP）。<strong>認証／CRUD／リレーショナルDB設計／KPI集計／グラフ表示</strong>までを一貫して実装</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>制作背景</h3>
+          <p>広告運用の現場では、Google広告・Instagram・LINE など<strong>媒体ごとに管理画面が分かれ</strong>、横断的な成果把握に手間がかかる──この実在する課題を起点に、「自分がこの課題を解く SaaS を企画するなら」という想定で開発しました。</p>
+          <p>機能を作ること自体ではなく、<strong>課題定義 → 要件 → 設計 → 実装 → 公開というプロダクト開発の全工程を一人で回せること</strong>を示すためのポートフォリオです。</p>
+        </div>
+      </div>
+
+      <div class="fact-bar">
+        <div class="fact"><div class="k">PERIOD</div><div class="v">2026年6月<small>制作時期</small></div></div>
+        <div class="fact"><div class="k">TEAM</div><div class="v">個人開発<small>企画〜実装〜公開まで1名</small></div></div>
+        <div class="fact"><div class="k">DEPLOY</div><div class="v">Vercel<small>GitHub連携の自動デプロイ</small></div></div>
+        <div class="fact"><div class="k">SECURITY</div><div class="v">RLS でデータ分離<small>DBレベルのアクセス制御</small></div></div>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <span>AD DASHBOARD ── PORTFOLIO PROPOSAL</span>
+      <span>野崎 大翔｜P.01 / 07</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ======================= P.02 課題整理 ======================= -->
+<section class="slide">
+  <aside class="spine">
+    <div class="brand">AD<span>/</span>DB</div>
+    <nav>
+      <div class="item"><span class="no">01</span><span class="t">概要</span></div>
+      <div class="item on"><span class="no">02</span><span class="t">課題</span></div>
+      <div class="item"><span class="no">03</span><span class="t">解決策</span></div>
+      <div class="item"><span class="no">04</span><span class="t">画面設計</span></div>
+      <div class="item"><span class="no">05</span><span class="t">技術選定</span></div>
+      <div class="item"><span class="no">06</span><span class="t">実装</span></div>
+      <div class="item"><span class="no">07</span><span class="t">改善案</span></div>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot">2026.06</div>
+  </aside>
+
+  <div class="stage">
+    <header class="page-head">
+      <div class="kicker">02 / PROBLEM</div>
+      <h2>課題整理</h2>
+      <p class="lede">広告運用担当者の業務を分解し、解くべき課題を特定する。</p>
+    </header>
+
+    <div class="content">
+      <div class="persona">
+        <div class="who">想定ユーザー：広告運用担当者</div>
+        <div class="desc">複数クライアント × 複数媒体（Google広告・Meta・LINE など）のキャンペーンを日々運用し、成果を報告する。</div>
+      </div>
+
+      <div class="problems">
+        <div class="problem-card">
+          <div><span class="tag problem">課題 01</span></div>
+          <h3>成果データが媒体ごとに分散している</h3>
+          <p>媒体ごとに管理画面・指標の定義・レポート形式が異なる。成果を横断で見るには、<strong>複数の画面を行き来して数字を拾い集める</strong>しかない。</p>
+        </div>
+        <div class="problem-card">
+          <div><span class="tag problem">課題 02</span></div>
+          <h3>KPI の算出が手作業になっている</h3>
+          <p>各媒体からデータを書き出し、表計算ソフトに転記して CTR・CVR・CPA・ROAS を計算。<strong>日次・週次の報告のたびに同じ作業が発生</strong>し、転記ミスのリスクも伴う。</p>
+        </div>
+        <div class="problem-card">
+          <div><span class="tag problem">課題 03</span></div>
+          <h3>分析と改善が後回しになる</h3>
+          <p>「集計」に時間を取られ、本来の価値である<strong>「分析と改善の打ち手」に使える時間が削られる</strong>。成果悪化への気づきも遅れる。</p>
+        </div>
+      </div>
+
+      <div class="insight">
+        <span class="lbl">課題の本質</span>
+        <span class="txt">担当者の時間が「数字を集めて計算する作業」に奪われ、「成果を改善する仕事」に使えていない。
+          <small>例：3媒体 × 5キャンペーンを運用するだけで、毎朝15通りの数字を別々の画面から確認することになる。</small>
+        </span>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <span>AD DASHBOARD ── PORTFOLIO PROPOSAL</span>
+      <span>野崎 大翔｜P.02 / 07</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ======================= P.03 解決策 ======================= -->
+<section class="slide">
+  <aside class="spine">
+    <div class="brand">AD<span>/</span>DB</div>
+    <nav>
+      <div class="item"><span class="no">01</span><span class="t">概要</span></div>
+      <div class="item"><span class="no">02</span><span class="t">課題</span></div>
+      <div class="item on"><span class="no">03</span><span class="t">解決策</span></div>
+      <div class="item"><span class="no">04</span><span class="t">画面設計</span></div>
+      <div class="item"><span class="no">05</span><span class="t">技術選定</span></div>
+      <div class="item"><span class="no">06</span><span class="t">実装</span></div>
+      <div class="item"><span class="no">07</span><span class="t">改善案</span></div>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot">2026.06</div>
+  </aside>
+
+  <div class="stage">
+    <header class="page-head">
+      <div class="kicker">03 / SOLUTION</div>
+      <h2>解決策</h2>
+      <p class="lede">3つの課題に対する機能の対応関係と、MVP としてのスコープ定義。</p>
+    </header>
+
+    <div class="content">
+      <div class="concept">
+        <span class="lbl">CONCEPT</span>
+        <span class="txt">見る場所をひとつに、計算をゼロに。</span>
+      </div>
+
+      <div class="map-rows">
+        <div class="map-row">
+          <div class="from"><span class="tag problem">課題 01</span><div class="t">成果データの分散</div></div>
+          <div class="arrow">→</div>
+          <div class="to"><span class="tag solution">解決 01｜一元管理</span>
+            <div class="t">全媒体のキャンペーン・日次成果を1つのDBに集約</div>
+            <p>ダッシュボードで横断表示し、媒体別の比較もワンビューで完結する。</p>
+          </div>
+        </div>
+        <div class="map-row">
+          <div class="from"><span class="tag problem">課題 02</span><div class="t">KPI の手計算</div></div>
+          <div class="arrow">→</div>
+          <div class="to"><span class="tag solution">解決 02｜KPI 自動計算</span>
+            <div class="t">8指標を生データからリアルタイムに自動算出</div>
+            <p>広告費・表示回数・クリック・CV・CTR・CVR・CPA・ROAS。0除算などの例外も処理し、転記ミスを構造的に排除。</p>
+          </div>
+        </div>
+        <div class="map-row">
+          <div class="from"><span class="tag problem">課題 03</span><div class="t">分析・改善の遅れ</div></div>
+          <div class="arrow">→</div>
+          <div class="to"><span class="tag solution">解決 03｜可視化</span>
+            <div class="t">推移と内訳をグラフで一目で把握</div>
+            <p>日別推移（エリアチャート）と媒体別成果（棒グラフ）で、「いつから・どこが悪いか」の当たりを数秒でつけられる。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="scope">
+        <div class="lbl">SCOPE ── MVP としての割り切り</div>
+        <p>本 MVP は<strong>「集約・自動計算・可視化・キャンペーン管理（CRUD）」に意図的に絞り込み</strong>、媒体APIからの自動データ取得は Phase 2（→ P.07）としました。自動連携は開発コストが大きいため、まず<strong>「一元化された画面そのものに価値があるか」を最小構成で検証する</strong>ことを優先する判断です。</p>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <span>AD DASHBOARD ── PORTFOLIO PROPOSAL</span>
+      <span>野崎 大翔｜P.03 / 07</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ======================= P.04 画面設計 ======================= -->
+<section class="slide">
+  <aside class="spine">
+    <div class="brand">AD<span>/</span>DB</div>
+    <nav>
+      <div class="item"><span class="no">01</span><span class="t">概要</span></div>
+      <div class="item"><span class="no">02</span><span class="t">課題</span></div>
+      <div class="item"><span class="no">03</span><span class="t">解決策</span></div>
+      <div class="item on"><span class="no">04</span><span class="t">画面設計</span></div>
+      <div class="item"><span class="no">05</span><span class="t">技術選定</span></div>
+      <div class="item"><span class="no">06</span><span class="t">実装</span></div>
+      <div class="item"><span class="no">07</span><span class="t">改善案</span></div>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot">2026.06</div>
+  </aside>
+
+  <div class="stage">
+    <header class="page-head">
+      <div class="kicker">04 / SCREEN DESIGN</div>
+      <h2>画面設計</h2>
+      <p class="lede">3画面それぞれの役割と、UI に込めた設計意図。</p>
+    </header>
+
+    <div class="content">
+      <div class="screens">
+
+        <div class="screen-card">
+          <div class="wf">
+            <svg viewBox="0 0 240 150" aria-label="ログイン画面ワイヤーフレーム">
+              <rect x="1" y="1" width="238" height="148" rx="6" fill="#fff" stroke="#c7d0e0"/>
+              <rect x="1" y="1" width="96" height="148" rx="6" fill="#16243c"/>
+              <rect x="14" y="58" width="46" height="7" rx="2" fill="#5d83ff"/>
+              <rect x="14" y="72" width="68" height="4" rx="2" fill="#3d4f70"/>
+              <rect x="14" y="81" width="58" height="4" rx="2" fill="#3d4f70"/>
+              <rect x="124" y="38" width="50" height="6" rx="2" fill="#33415c"/>
+              <rect x="124" y="56" width="92" height="13" rx="3" fill="#eef2f9" stroke="#c7d0e0"/>
+              <rect x="124" y="75" width="92" height="13" rx="3" fill="#eef2f9" stroke="#c7d0e0"/>
+              <rect x="124" y="96" width="92" height="14" rx="4" fill="#2b5be3"/>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="name">ログイン画面</div>
+            <div class="role">役割：マルチユーザー SaaS の入口。Email / Password 認証（Supabase Auth）。</div>
+            <ul>
+              <li>未ログインの URL 直アクセスは<strong>ルート保護</strong>でログインへリダイレクト</li>
+              <li>認証は自前実装せず Auth に委譲。<strong>RLS（P.06）と組み合わせ、「自分のデータしか見えない」状態の起点</strong>とする</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="screen-card">
+          <div class="wf">
+            <svg viewBox="0 0 240 150" aria-label="ダッシュボード画面ワイヤーフレーム">
+              <rect x="1" y="1" width="238" height="148" rx="6" fill="#fff" stroke="#c7d0e0"/>
+              <rect x="1" y="1" width="40" height="148" fill="#16243c"/>
+              <rect x="9" y="14" width="24" height="5" rx="2" fill="#5d83ff"/>
+              <rect x="9" y="30" width="24" height="4" rx="2" fill="#3d4f70"/>
+              <rect x="9" y="40" width="24" height="4" rx="2" fill="#3d4f70"/>
+              <rect x="50" y="12" width="60" height="6" rx="2" fill="#33415c"/>
+              <g fill="#eef2f9" stroke="#c7d0e0">
+                <rect x="50" y="26" width="42" height="22" rx="3"/><rect x="96" y="26" width="42" height="22" rx="3"/>
+                <rect x="142" y="26" width="42" height="22" rx="3"/><rect x="188" y="26" width="42" height="22" rx="3"/>
+                <rect x="50" y="52" width="42" height="22" rx="3"/><rect x="96" y="52" width="42" height="22" rx="3"/>
+                <rect x="142" y="52" width="42" height="22" rx="3"/><rect x="188" y="52" width="42" height="22" rx="3"/>
+              </g>
+              <rect x="50" y="82" width="106" height="58" rx="3" fill="#fff" stroke="#c7d0e0"/>
+              <path d="M56,130 C70,124 78,108 92,106 C106,104 112,94 126,90 L150,84 L150,134 L56,134 Z" fill="#2b5be3" opacity=".25"/>
+              <path d="M56,130 C70,124 78,108 92,106 C106,104 112,94 126,90 L150,84" fill="none" stroke="#2b5be3" stroke-width="2"/>
+              <rect x="162" y="82" width="68" height="58" rx="3" fill="#fff" stroke="#c7d0e0"/>
+              <g fill="#2b5be3">
+                <rect x="170" y="112" width="9" height="22" rx="1.5" opacity=".9"/>
+                <rect x="184" y="100" width="9" height="34" rx="1.5" opacity=".65"/>
+                <rect x="198" y="118" width="9" height="16" rx="1.5" opacity=".9"/>
+                <rect x="212" y="92" width="9" height="42" rx="1.5" opacity=".65"/>
+              </g>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="name">ダッシュボード画面</div>
+            <div class="role">役割：ログイン直後に「今の成果」を把握する。KPI カード8枚 ＋ グラフ2種。</div>
+            <ul>
+              <li><strong>「数字（現状）→ 推移（変化）→ 媒体別（内訳）」の順に視線が流れる</strong>情報設計</li>
+              <li>KPI は保存値ではなく<strong>生データから都度計算</strong>し、表示が常に最新・正確であることを保証</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="screen-card">
+          <div class="wf">
+            <svg viewBox="0 0 240 150" aria-label="キャンペーン一覧画面ワイヤーフレーム">
+              <rect x="1" y="1" width="238" height="148" rx="6" fill="#fff" stroke="#c7d0e0"/>
+              <rect x="1" y="1" width="40" height="148" fill="#16243c"/>
+              <rect x="9" y="14" width="24" height="5" rx="2" fill="#5d83ff"/>
+              <rect x="9" y="30" width="24" height="4" rx="2" fill="#3d4f70"/>
+              <rect x="9" y="40" width="24" height="4" rx="2" fill="#3d4f70"/>
+              <rect x="50" y="12" width="74" height="7" rx="2" fill="#33415c"/>
+              <rect x="186" y="10" width="44" height="13" rx="4" fill="#2b5be3"/>
+              <rect x="50" y="32" width="180" height="11" rx="2" fill="#eef2f9"/>
+              <g stroke="#e3e8f1"><line x1="50" y1="62" x2="230" y2="62"/><line x1="50" y1="86" x2="230" y2="86"/><line x1="50" y1="110" x2="230" y2="110"/></g>
+              <g fill="#c7d0e0">
+                <rect x="54" y="50" width="52" height="5" rx="2"/><rect x="118" y="50" width="26" height="5" rx="2"/>
+                <rect x="54" y="74" width="44" height="5" rx="2"/><rect x="118" y="74" width="26" height="5" rx="2"/>
+                <rect x="54" y="98" width="56" height="5" rx="2"/><rect x="118" y="98" width="26" height="5" rx="2"/>
+              </g>
+              <rect x="156" y="47" width="32" height="11" rx="5.5" fill="#2b5be3"/>
+              <rect x="156" y="71" width="32" height="11" rx="5.5" fill="#eef2f9" stroke="#c7d0e0"/>
+              <rect x="156" y="95" width="32" height="11" rx="5.5" fill="#d9dee8"/>
+              <g fill="#aab6c9">
+                <circle cx="206" cy="52.5" r="2"/><circle cx="214" cy="52.5" r="2"/><circle cx="222" cy="52.5" r="2"/>
+                <circle cx="206" cy="76.5" r="2"/><circle cx="214" cy="76.5" r="2"/><circle cx="222" cy="76.5" r="2"/>
+                <circle cx="206" cy="100.5" r="2"/><circle cx="214" cy="100.5" r="2"/><circle cx="222" cy="100.5" r="2"/>
+              </g>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="name">キャンペーン一覧画面</div>
+            <div class="role">役割：運用作業の起点。一覧表示 ＋ 作成・編集・削除（CRUD）。</div>
+            <ul>
+              <li>一覧に消化金額・クリック・CV・ROAS を集計表示し、<strong>一覧自体をミニレポート化</strong></li>
+              <li>ステータス（配信前 / 配信中 / 終了）は<strong>配信期間から自動判定</strong>し、更新漏れを構造的に防ぐ</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="demo-note">
+        <span class="lbl">LIVE DEMO</span>
+        <span>実際の UI・操作感は公開デモで確認できます ──</span>
+        <span class="url">https://ad-dashboard-gold.vercel.app（test@example.com / password123）</span>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <span>AD DASHBOARD ── PORTFOLIO PROPOSAL</span>
+      <span>野崎 大翔｜P.04 / 07</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ======================= P.05 技術選定 ======================= -->
+<section class="slide">
+  <aside class="spine">
+    <div class="brand">AD<span>/</span>DB</div>
+    <nav>
+      <div class="item"><span class="no">01</span><span class="t">概要</span></div>
+      <div class="item"><span class="no">02</span><span class="t">課題</span></div>
+      <div class="item"><span class="no">03</span><span class="t">解決策</span></div>
+      <div class="item"><span class="no">04</span><span class="t">画面設計</span></div>
+      <div class="item on"><span class="no">05</span><span class="t">技術選定</span></div>
+      <div class="item"><span class="no">06</span><span class="t">実装</span></div>
+      <div class="item"><span class="no">07</span><span class="t">改善案</span></div>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot">2026.06</div>
+  </aside>
+
+  <div class="stage">
+    <header class="page-head">
+      <div class="kicker">05 / TECH STACK</div>
+      <h2>技術選定</h2>
+      <p class="lede">「なぜこの技術か」── 代替案との比較で選定理由を示す。</p>
+    </header>
+
+    <div class="content">
+      <table class="tech-table">
+        <tr><th>領域</th><th>採用技術</th><th>選定理由</th><th>比較・代替案</th></tr>
+        <tr>
+          <td class="area">UI</td>
+          <td class="name">React 18<br>＋ TypeScript</td>
+          <td>KPI カードやグラフなど UI を部品単位で再利用。DB の行型（Campaign / AdResult）とフォーム型を分けて定義し、<strong>データ構造の誤りをコンパイル時に検出</strong>できる。</td>
+          <td class="alt">Vue.js ── 求人需要・情報量・エコシステムの厚みで React を選択</td>
+        </tr>
+        <tr>
+          <td class="area">ビルド</td>
+          <td class="name">Vite</td>
+          <td>高速な HMR で実装〜確認のサイクルを短縮。環境変数（VITE_ プレフィックス）の扱いもシンプル。</td>
+          <td class="alt">Create React App ── 非推奨化のため除外</td>
+        </tr>
+        <tr>
+          <td class="area">DB / 認証</td>
+          <td class="name">Supabase<br>（PostgreSQL）</td>
+          <td>「キャンペーン1件に日次成果が N 件」という<strong>1対多のリレーショナル構造と日次集計に RDB が適合</strong>。Auth・RLS が一体で、認証を自前実装せず DB レベルのアクセス制御まで実装できる。</td>
+          <td class="alt">Firebase（Firestore）── NoSQL は集計・結合と相性が悪く不採用</td>
+        </tr>
+        <tr>
+          <td class="area">グラフ</td>
+          <td class="name">Recharts</td>
+          <td>React コンポーネントとして宣言的に記述でき、データとグラフ描画の対応が明確。</td>
+          <td class="alt">Chart.js ── React 統合の自然さで Recharts を選択</td>
+        </tr>
+        <tr>
+          <td class="area">公開</td>
+          <td class="name">Vercel</td>
+          <td>GitHub への push で自動デプロイ。SPA のフォールバック設定（vercel.json）と環境変数の本番分離が容易。</td>
+          <td class="alt">GitHub Pages ── SPA ルーティングと環境変数管理の柔軟さで Vercel を選択</td>
+        </tr>
+      </table>
+
+      <div class="axes">
+        <div class="axis"><span class="no">①</span><span class="t">課題への適合<br><small>（リレーショナル集計）</small></span></div>
+        <div class="axis"><span class="no">②</span><span class="t">セキュリティを<br>仕組みで担保</span></div>
+        <div class="axis"><span class="no">③</span><span class="t">実務・採用市場での<br>採用実績</span></div>
+        <div class="axis"><span class="no">④</span><span class="t">個人開発で<br>運用しきれること</span></div>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <span>AD DASHBOARD ── PORTFOLIO PROPOSAL</span>
+      <span>野崎 大翔｜P.05 / 07</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ======================= P.06 実装機能 ======================= -->
+<section class="slide">
+  <aside class="spine">
+    <div class="brand">AD<span>/</span>DB</div>
+    <nav>
+      <div class="item"><span class="no">01</span><span class="t">概要</span></div>
+      <div class="item"><span class="no">02</span><span class="t">課題</span></div>
+      <div class="item"><span class="no">03</span><span class="t">解決策</span></div>
+      <div class="item"><span class="no">04</span><span class="t">画面設計</span></div>
+      <div class="item"><span class="no">05</span><span class="t">技術選定</span></div>
+      <div class="item on"><span class="no">06</span><span class="t">実装</span></div>
+      <div class="item"><span class="no">07</span><span class="t">改善案</span></div>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot">2026.06</div>
+  </aside>
+
+  <div class="stage">
+    <header class="page-head">
+      <div class="kicker">06 / IMPLEMENTATION</div>
+      <h2>実装機能</h2>
+      <p class="lede">実装した機能と、品質を支えるデータ設計上の判断。</p>
+    </header>
+
+    <div class="content">
+      <div class="impl-grid">
+        <div>
+          <ul class="feature-list">
+            <li><b>認証</b>：ログイン / ログアウト、未認証アクセスのルート保護</li>
+            <li><b>KPI 自動計算</b>：8指標を生データから算出（0除算ガード）</li>
+            <li><b>グラフ表示</b>：日別推移（エリア）／媒体別成果（棒）</li>
+            <li><b>キャンペーン CRUD</b>：作成・一覧・編集・削除</li>
+            <li><b>ステータス自動判定</b>：配信期間から「配信前 / 配信中 / 終了」を導出</li>
+            <li><b>マルチユーザー対応</b>：RLS によるユーザー間のデータ分離</li>
+          </ul>
+
+          <table class="kpi-table">
+            <caption>KPI FORMULAS</caption>
+            <tr><td>CTR</td><td>クリック数 ÷ 表示回数 × 100</td></tr>
+            <tr><td>CVR</td><td>CV数 ÷ クリック数 × 100</td></tr>
+            <tr><td>CPA</td><td>広告費 ÷ CV数</td></tr>
+            <tr><td>ROAS</td><td>売上 ÷ 広告費 × 100</td></tr>
+          </table>
+        </div>
+
+        <div class="craft">
+          <div class="craft-item">
+            <div class="t">① RLS で「DB レベル」の多層防御</div>
+            <p>ポリシーで auth.uid() と user_id の一致を強制。<strong>フロント側に実装ミスがあっても、他ユーザーのデータは DB から返らない</strong>構造にしている。</p>
+          </div>
+          <div class="craft-item">
+            <div class="t">② 導出できる値は保存しない</div>
+            <p>KPI もステータスも DB には保存せず、生データから都度計算。<strong>Single Source of Truth を保ち、データ不整合を構造的に排除</strong>する設計。</p>
+          </div>
+          <div class="craft-item">
+            <div class="t">③ 整合性はスキーマで担保</div>
+            <p>UNIQUE(campaign_id, date) で日次データの重複を防止。外部キーの ON DELETE CASCADE で、キャンペーン削除時に成果データが孤児化しない。</p>
+          </div>
+          <div class="craft-item">
+            <div class="t">④ users テーブルをあえて作らない</div>
+            <p>Supabase Auth が管理する auth.users を直接外部キー参照し、<strong>認証情報の二重管理を回避</strong>。同期ずれの起きない最小構成にした。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="er">
+        <div class="entity">
+          <div class="h">auth.users（Supabase Auth）</div>
+          <div class="f key">id&nbsp;&nbsp;uuid&nbsp;PK</div>
+          <div class="f">email</div>
+        </div>
+        <div class="link"><span>1 : N</span></div>
+        <div class="entity">
+          <div class="h">campaigns</div>
+          <div class="f key">id PK ／ user_id FK</div>
+          <div class="f">name・platform・budget・配信期間</div>
+        </div>
+        <div class="link"><span>1 : N</span></div>
+        <div class="entity">
+          <div class="h">ad_results（日次成果）</div>
+          <div class="f key">id PK ／ campaign_id FK ／ date（UNIQUE）</div>
+          <div class="f">impressions・clicks・conversions・cost・revenue</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <span>AD DASHBOARD ── PORTFOLIO PROPOSAL</span>
+      <span>野崎 大翔｜P.06 / 07</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ======================= P.07 今後の改善案 ======================= -->
+<section class="slide">
+  <aside class="spine">
+    <div class="brand">AD<span>/</span>DB</div>
+    <nav>
+      <div class="item"><span class="no">01</span><span class="t">概要</span></div>
+      <div class="item"><span class="no">02</span><span class="t">課題</span></div>
+      <div class="item"><span class="no">03</span><span class="t">解決策</span></div>
+      <div class="item"><span class="no">04</span><span class="t">画面設計</span></div>
+      <div class="item"><span class="no">05</span><span class="t">技術選定</span></div>
+      <div class="item"><span class="no">06</span><span class="t">実装</span></div>
+      <div class="item on"><span class="no">07</span><span class="t">改善案</span></div>
+    </nav>
+    <div class="spacer"></div>
+    <div class="foot">2026.06</div>
+  </aside>
+
+  <div class="stage">
+    <header class="page-head">
+      <div class="kicker">07 / ROADMAP</div>
+      <h2>今後の改善案</h2>
+      <p class="lede">MVP から実用 SaaS へ ── 優先順位の根拠つきロードマップ。</p>
+    </header>
+
+    <div class="content">
+      <div class="roadmap">
+        <div class="phase">
+          <div class="head">
+            <div class="p">PHASE 1</div>
+            <div class="t">運用負荷の軽減</div>
+            <div class="s">短期：手動運用のまま価値を高める</div>
+          </div>
+          <div class="items">
+            <div class="item"><div class="t">成果データの手動入力・CSV インポート</div><p>シードデータ前提を脱し、実データを投入できる状態にする。</p></div>
+            <div class="item"><div class="t">CSV・レポート出力</div><p>集計結果をそのまま報告資料に転用できるようにする。</p></div>
+            <div class="item"><div class="t">日付範囲フィルター・前期間比較</div><p>「先週比・先月比」など増減率で変化を捉えられるようにする。</p></div>
+          </div>
+        </div>
+
+        <div class="phase core">
+          <div class="head">
+            <div class="p">PHASE 2</div>
+            <div class="t">データ取得の自動化</div>
+            <div class="s">中期：プロダクト価値の核を完成させる</div>
+          </div>
+          <div class="items">
+            <div class="item"><div class="t">Google Ads API 連携</div><p>日次成果を自動取得し、転記作業そのものをなくす。</p></div>
+            <div class="item"><div class="t">Meta 広告 API 連携</div><p>主要2媒体の自動化で「見るだけで揃っている」状態を実現。</p></div>
+            <div class="item"><div class="t">取得ジョブの基盤設計</div><p>日次バッチ・失敗時リトライなど、運用に耐える取り込み処理。</p></div>
+          </div>
+        </div>
+
+        <div class="phase">
+          <div class="head">
+            <div class="p">PHASE 3</div>
+            <div class="t">チーム利用への拡張</div>
+            <div class="s">長期：個人ツールから組織の SaaS へ</div>
+          </div>
+          <div class="items">
+            <div class="item"><div class="t">権限管理</div><p>管理者 / 編集者 / 閲覧者のロール設計。RLS を拡張して実装。</p></div>
+            <div class="item"><div class="t">レポート自動生成・配信</div><p>週次サマリーを PDF / メールで自動送付し、報告業務を代替。</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <span class="lbl">優先順位の考え方</span>
+        <span class="txt">「手動でも価値が成立するかの検証 → データ取得の自動化 → 組織利用への拡張」。
+          <small>各フェーズが次フェーズの前提になる順に並べ、MVP からの一貫した拡張パスとして設計しています。</small>
+        </span>
+      </div>
+    </div>
+
+    <footer class="page-foot">
+      <span>AD DASHBOARD ── PORTFOLIO PROPOSAL</span>
+      <span>野崎 大翔｜P.07 / 07</span>
+    </footer>
+  </div>
+</section>
+
+</body>
+</html>
